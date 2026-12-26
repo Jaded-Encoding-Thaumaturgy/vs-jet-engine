@@ -105,6 +105,7 @@ line-length = 120
 docstring-code-format = true
 
 [tool.ruff.lint]
+exclude = ["stubs/vapoursynth/*"]
 extend-select = [
     "ASYNC",
     "C4",

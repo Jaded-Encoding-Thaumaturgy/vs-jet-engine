@@ -62,7 +62,7 @@ class UnifiedFuture[T](Future[T], AbstractContextManager[Any], AbstractAsyncCont
         obj = self.result()
 
         if isinstance(obj, AbstractContextManager):
-            return obj.__exit__(exc, val, tb)
+            return obj.__exit__(exc, val, tb)  # pyrefly: ignore[no-any-return-implicit]
 
         raise NotImplementedError("(async) with is not implemented for this object")
 
@@ -87,9 +87,9 @@ class UnifiedFuture[T](Future[T], AbstractContextManager[Any], AbstractAsyncCont
         result = await self
 
         if isinstance(result, AbstractAsyncContextManager):
-            return await result.__aexit__(exc, val, tb)
+            return await result.__aexit__(exc, val, tb)  # pyrefly: ignore[no-any-return-implicit]
         if isinstance(result, AbstractContextManager):
-            return result.__exit__(exc, val, tb)
+            return result.__exit__(exc, val, tb)  # pyrefly: ignore[no-any-return-implicit]
 
         raise NotImplementedError("(async) with is not implemented for this object")
 
