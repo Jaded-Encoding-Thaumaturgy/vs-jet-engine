@@ -149,11 +149,7 @@ class UnifiedFuture[T](Future[T], AbstractContextManager[Any], AbstractAsyncCont
 
         super().add_done_callback(wrapper)
 
-    def add_loop_callback(
-        self,
-        func: Callable[[Future[T]], Any],
-        cancel_cb: Callable[[], None] | None = None,
-    ) -> UnifiedFuture[T]:
+    def add_loop_callback(self, func: Callable[[Future[T]], Any], cancel_cb: Callable[[], None] | None = None) -> Self:
         """
         Register a callback that is guaranteed to run on the event-loop thread.
 
@@ -229,6 +225,15 @@ class UnifiedFuture[T](Future[T], AbstractContextManager[Any], AbstractAsyncCont
         *,
         on_loop: bool = ...,
     ) -> UnifiedFuture[S | V]: ...
+    @overload
+    def then[S, V](
+        self,
+        success_cb: Callable[[T], S] | None = None,
+        err_cb: Callable[[BaseException], V] | None = None,
+        cancel_cb: Callable[[], None] | None = None,
+        *,
+        on_loop: bool = ...,
+    ) -> UnifiedFuture[T | S | V]: ...
     def then[S, V](
         self,
         success_cb: Callable[[T], S] | None = None,
@@ -459,7 +464,7 @@ class UnifiedFuture[T](Future[T], AbstractContextManager[Any], AbstractAsyncCont
         return result
 
     @classmethod
-    def resolve[S](cls: type[UnifiedFutureLike[S]], value: S) -> UnifiedFutureLike[S]:
+    def resolve(cls, value: T) -> Self:
         """
         Return an already-resolved `UnifiedFuture` carrying `value`.
 
@@ -471,7 +476,7 @@ class UnifiedFuture[T](Future[T], AbstractContextManager[Any], AbstractAsyncCont
         return future
 
     @classmethod
-    def reject(cls: type[UnifiedFutureLike[Any]], error: BaseException) -> UnifiedFutureLike[Any]:
+    def reject(cls, error: BaseException) -> Self:
         """
         Return an already-rejected `UnifiedFuture` carrying `error`.
 
